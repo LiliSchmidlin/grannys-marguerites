@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // La liste des adresses autorisées est dans la collection "allowed" (un document par adresse),
+    // modifiable seulement depuis la console Firebase, pour ne pas publier les adresses dans ce dépôt.
+    function allowed() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/allowed/$(request.auth.token.email));
+    }
+    match /{coll}/{id} {
+      allow read, write: if coll in ['colors', 'grannys', 'rejected'] && allowed();
+    }
+  }
+}

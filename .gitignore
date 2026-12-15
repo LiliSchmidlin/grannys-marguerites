@@ -1,0 +1,4 @@
+.claude/
+.firebase/
+.DS_Store
+firebase-debug.log

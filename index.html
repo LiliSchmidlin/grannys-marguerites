@@ -1,0 +1,793 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Grannys marguerites</title><meta name="theme-color" content="#F1F2F0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grannys"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="out">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: en-tête chiffré, formulaire de composition (aperçu + 3 rangées de pelotes), grille de grannys, puis la palette des 12 coloris DMC. */
+:root{
+  --bg:#F1F2F0; --surface:#FFFFFF; --fg:#22272B; --muted:#5E676E; --line:#D9DCDA; --hair:rgba(34,39,43,.28);
+  --accent:#2A6A8F; --accent-fg:#FFFFFF; --ok:#2F7D4F; --warn:#9A5B12; --empty:#E4E6E4;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15191C; --surface:#1E2327; --fg:#E6E9EA; --muted:#9AA5AB; --line:#323A40; --hair:rgba(230,233,234,.38);
+  --accent:#74B2D6; --accent-fg:#10171B; --ok:#6CC08F; --warn:#E0A55A; --empty:#2A3036; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15191C; --surface:#1E2327; --fg:#E6E9EA; --muted:#9AA5AB; --line:#323A40; --hair:rgba(230,233,234,.38);
+  --accent:#74B2D6; --accent-fg:#10171B; --ok:#6CC08F; --warn:#E0A55A; --empty:#2A3036; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.15}
+h1{font-size:clamp(2rem,6vw,2.8rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.45rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:600}
+.sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px;font-variant-numeric:tabular-nums}
+.stats b{font-family:var(--display);font-size:1.5rem;font-weight:700;margin-right:6px}
+.stats span{color:var(--muted)}
+.note{margin:0;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:.95rem}
+.note.warn{border-color:var(--warn);color:var(--warn)}
+section{display:flex;flex-direction:column;gap:16px;min-width:0}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 16px;font-weight:600;min-height:40px}
+.btn:hover{border-color:var(--hair)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.primary[disabled]{opacity:.45;cursor:not-allowed}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+.btn.small{padding:4px 12px;min-height:34px;font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 14px;min-height:38px;font-weight:600;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* composer */
+.composer{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px 28px;align-items:start}
+.composer .preview{display:flex;flex-direction:column;align-items:center;gap:8px}
+.composer .preview svg{width:150px;height:150px}
+.pickers{display:flex;flex-direction:column;gap:16px;min-width:0}
+.picker-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}
+.picker-label b{font-family:var(--display)}
+.picker-label span{color:var(--muted);font-size:.92rem}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw{width:38px;height:38px;border-radius:50%;border:0;padding:0;box-shadow:inset 0 0 0 1px var(--hair)}
+.sw[aria-pressed="true"]{outline:3px solid var(--fg);outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;grid-column:1/-1}
+.hint{margin:0;color:var(--warn);font-size:.92rem;grid-column:1/-1}
+.hint:empty{display:none}
+body.out .tabs,body.out .tabpanel,body.out .stats{display:none!important}
+.login{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+
+/* grannys */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px 14px;align-items:start}
+.card svg{width:92px;height:92px}
+.card h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.badge{font-family:var(--body);font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:1px 9px;border:1px solid var(--line);color:var(--muted)}
+.badge.done{color:var(--ok);border-color:var(--ok)}
+.roles{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:.93rem}
+.roles li{display:flex;align-items:center;gap:8px;min-width:0}
+.roles .k{color:var(--muted);width:58px;flex:none}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px var(--hair)}
+.roles .v{min-width:0;overflow-wrap:anywhere}
+.card .row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 8px;border-bottom:1px solid var(--line)}
+.tab{border:0;border-bottom:3px solid transparent;background:none;padding:10px 14px;min-height:46px;margin-bottom:-1px;font-family:var(--display);font-size:1.05rem;font-weight:600;color:var(--muted)}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tabn{margin-left:8px;font-family:var(--body);font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums}
+.tabpanel{display:flex;flex-direction:column;gap:40px;min-width:0}
+.pmeta{margin:8px 0 0;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.card.pick{cursor:pointer}
+.card.edit{grid-column:1/-1;border-color:var(--accent)}
+.card.edit .sw{width:32px;height:32px}
+.card.edit .swatches{gap:8px}
+.card.edit .picker-label{margin-bottom:6px}
+.card.pinned{outline:2px solid var(--accent);outline-offset:1px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;pointer-events:none;
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dock .in{max-width:1040px;margin:0 auto;background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:14px 16px;
+  box-shadow:0 10px 32px rgba(0,0,0,.22);max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.dock.pinned .in{pointer-events:auto}
+.dhead{display:flex;align-items:center;gap:10px}
+.dhead .dot{width:24px;height:24px}
+.dhead h3{flex:1;min-width:0}
+.dgrp{display:flex;flex-direction:column;gap:6px}
+.dgrp>b{font-size:.9rem}
+.dnone{color:var(--muted);font-size:.9rem}
+.dtiles{display:flex;flex-wrap:wrap;gap:10px}
+.dtile{width:72px}
+.dtile svg{display:block;width:72px;height:72px}
+.dcap{margin-top:3px;font-size:.72rem;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
+.sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
+.sortgrp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sortgrp>span{color:var(--muted);font-weight:600}
+.sortgrp output{min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.mosaic{display:grid;gap:3px}
+.tile{min-width:0}
+.tile svg{display:block;width:100%;height:auto}
+.groups{display:flex;flex-direction:column;gap:26px}
+.group{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ghead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.ghead .dot{width:22px;height:22px}
+.ghead .count{font-family:var(--body);font-size:.85rem;font-weight:600;color:var(--muted)}
+.empty{border:1px dashed var(--hair);border-radius:12px;padding:24px;color:var(--muted);text-align:center;grid-column:1/-1}
+
+/* palette */
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px 12px;align-items:center}
+.col .name{font-weight:700;overflow-wrap:anywhere}
+.col .meta{color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
+.col .use{grid-column:1/-1;font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:2px 12px}
+.col .use b{color:var(--fg)}
+.col .row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.col.editing{grid-template-columns:minmax(0,1fr);gap:12px}
+.col.editing .hexrow{display:flex;gap:10px;align-items:flex-end}
+.col.editing .hexrow .field.grow{flex:1 1 0}
+.col.editing .hexrow .field.num{flex:0 0 96px}
+.field input[type=text],.field input[type=number]{box-sizing:border-box;min-width:0}
+.sw-static{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--hair);display:block}
+input[type=color]{-webkit-appearance:none;appearance:none;border:0;padding:0;background:none;width:38px;height:38px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px var(--hair)}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+details.add{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 16px}
+details.add summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px;display:flex;align-items:center}
+.addform{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:0 0 16px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--muted);min-width:0}
+.field input[type=text],.field input[type=number]{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px;width:100%}
+.field.grow{flex:1 1 200px}.field.num{flex:0 1 110px}
+
+@media (max-width:560px){
+  .composer{grid-template-columns:1fr}
+  .composer .preview{flex-direction:row;justify-content:flex-start}
+  .composer .preview svg{width:96px;height:96px}
+  .tabs{gap:0;flex-wrap:nowrap}
+  .tab{padding:10px 9px;font-size:1rem}
+  .tabn{margin-left:5px}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Grannys marguerites</h1>
+    <p class="sub">Pour chaque carré : une couleur de fond, une pour les pétales, une pour le cœur. Tout ce qui est modifié ici apparaît chez l'autre personne.</p>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+
+  <p class="note" id="banner" hidden></p>
+
+  <section class="login" id="login" hidden>
+    <p class="sub" style="margin:0">Connecte-toi avec ton compte Google pour voir et modifier les grannys.</p>
+    <button type="button" class="btn primary" id="loginbtn">Se connecter avec Google</button>
+    <p class="note warn" id="loginmsg" hidden></p>
+  </section>
+
+  <div class="tabpanel" id="tab-grannys" role="tabpanel">
+  <section aria-labelledby="h-compose">
+    <div class="head"><h2 id="h-compose">Composer un granny</h2></div>
+    <div class="composer" id="composer"></div>
+  </section>
+
+  <section aria-labelledby="h-list">
+    <div class="head">
+      <h2 id="h-list">Mes grannys</h2>
+      <div class="chips" id="filters" role="group" aria-label="Filtrer les grannys"></div>
+    </div>
+    <div class="sortbar" id="sortbar"></div>
+    <div class="grid" id="grannys"></div>
+  </section>
+  </div>
+
+  <div class="tabpanel" id="tab-props" role="tabpanel" hidden>
+  <section aria-labelledby="h-props">
+    <div class="head">
+      <h2 id="h-props">Propositions à tester</h2>
+      <button type="button" class="btn" id="togglerej" hidden></button>
+    </div>
+    <p class="sub" id="propsub"></p>
+    <div class="grid" id="props"></div>
+  </section>
+  </div>
+
+  <div class="tabpanel" id="tab-pal" role="tabpanel" hidden>
+  <section aria-labelledby="h-pal">
+    <div class="head"><h2 id="h-pal">Mes couleurs</h2></div>
+    <div class="pal" id="palette"></div>
+    <details class="add" id="addColor">
+      <summary>Ajouter un coloris</summary>
+      <div class="addform">
+        <label class="field grow" for="nc-name">Nom<input type="text" id="nc-name" placeholder="Ex. Vert d'eau" autocomplete="off"></label>
+        <label class="field num" for="nc-num">N°<input type="text" id="nc-num" inputmode="numeric" placeholder="Ex. 74" autocomplete="off"></label>
+        <label class="field" for="nc-hex">Couleur<input type="color" id="nc-hex" value="#9bbf9c"></label>
+        <button class="btn primary" type="button" id="nc-save">Ajouter</button>
+      </div>
+    </details>
+    <p class="note" id="palnote">Touche une pastille pour changer sa couleur. « Modifier » change le nom ou le numéro, ou supprime le coloris.</p>
+  </section>
+  </div>
+</div>
+
+<div class="dock" id="dock" hidden aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  var ROLES=[["bg","Fond"],["petals","Pétales"],["center","Cœur"]];
+  var state={colors:[],grannys:[],db:null,canWrite:true,filter:"all",
+    form:{editId:null,bg:null,petals:null,center:null},confirmId:null,
+    colorsLoaded:false,grannysLoaded:false,
+    editColorId:null,colorDraft:null,confirmColorDel:null,groupBy:"none",view:"list",cols:5,order:null,tab:"grannys",rejected:[],showRejected:false,poolSize:0,hoverBg:null,pinBg:null,dockKey:null,propDraft:null};
+
+  var $=function(s){return document.querySelector(s)};
+  function h(tag,props){
+    var e=document.createElement(tag);
+    Object.keys(props||{}).forEach(function(k){
+      var v=props[k];
+      if(v==null||v===false)return;
+      if(k==="class")e.className=v;
+      else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);
+      else if(v===true)e.setAttribute(k,"");
+      else e.setAttribute(k,String(v));
+    });
+    for(var i=2;i<arguments.length;i++){
+      var kids=[].concat(arguments[i]);
+      for(var j=0;j<kids.length;j++){
+        var c=kids[j];
+        if(c==null||c===false)continue;
+        e.append(c.nodeType?c:document.createTextNode(String(c)));
+      }
+    }
+    return e;
+  }
+  function safeHex(x){return /^#[0-9a-f]{6}$/i.test(x||"")?x:null}  function cById(id){for(var i=0;i<state.colors.length;i++)if(state.colors[i].id===id)return state.colors[i];return null}
+  function fillStyle(id){var c=cById(id);var hx=c&&safeHex(c.hex);return "fill:"+(hx||"var(--empty)")}
+  function nm(id){var c=cById(id);return c?c.name:(id?"Coloris retiré":"—")}
+  function plural(n,one,many){return n+" "+(n>1?many:one)}
+
+  /* aperçu d'un granny : 8 pétales autour d'un cœur, sur un carré de fond */
+  var PETAL="M0 4C-6 -4 -9 -18 -5 -28C-2 -35 2 -35 5 -28C9 -18 6 -4 0 4Z";
+  function svgEl(tag,attrs){
+    var e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    Object.keys(attrs).forEach(function(k){e.setAttribute(k,attrs[k])});
+    return e;
+  }
+  function grannySvg(bg,pe,ce,label){
+    var s=svgEl("svg",{viewBox:"-50 -50 100 100",role:"img","aria-label":label});
+    s.append(svgEl("rect",{x:-48,y:-48,width:96,height:96,rx:6,style:fillStyle(bg)+";stroke:var(--hair);stroke-width:1"}));
+    for(var i=0;i<8;i++)s.append(svgEl("path",{d:PETAL,transform:"rotate("+(i*45+22.5)+")",style:fillStyle(pe)+";stroke:var(--hair);stroke-width:.6"}));
+    s.append(svgEl("circle",{r:9,style:fillStyle(ce)+";stroke:var(--hair);stroke-width:.6"}));
+    return s;
+  }
+
+  function banner(msg,warn){
+    var b=$("#banner");
+    if(!msg){b.hidden=true;return}
+    b.hidden=false;b.textContent=msg;b.className="note"+(warn?" warn":"");
+  }
+  function fail(e){
+    if(e&&e.code==="permission-denied"){banner("Ce compte Google n'a pas le droit de modifier la page.",true);return}
+    if(e&&e.code==="resource-exhausted"){banner("La page est pleine, supprime d'anciens éléments avant d'en ajouter.",true);return}
+    banner("L'enregistrement n'a pas abouti. Réessaie dans un instant.",true);
+  }
+
+  /* ---------- rendu ---------- */
+  function renderStats(){
+    var done=state.grannys.filter(function(g){return g.done}).length;
+    var box=$("#stats");box.replaceChildren(
+      h("div",null,h("b",null,state.grannys.length),h("span",null,state.grannys.length>1?"grannys":"granny")),
+      h("div",null,h("b",null,done),h("span",null,done>1?"terminés":"terminé")),
+      h("div",null,h("b",null,state.colors.length),h("span",null,state.colors.length>1?"couleurs":"couleur")));
+  }
+
+  function findDuplicate(f){
+    for(var i=0;i<state.grannys.length;i++){
+      var g=state.grannys[i];
+      if(g.id!==f.editId&&g.bg===f.bg&&g.petals===f.petals&&g.center===f.center)return g;
+    }
+    return null;
+  }
+
+  function renderComposer(){
+    var box=$("#composer"),f=state.form;
+    if(!state.canWrite){box.replaceChildren(h("p",{class:"note",style:"grid-column:1/-1"},"Lecture seule : tu peux consulter les grannys mais pas en ajouter."));return}
+    if(!state.colors.length){box.replaceChildren(h("p",{class:"note",style:"grid-column:1/-1"},state.colorsLoaded?"La palette est vide. Ajoute un coloris plus bas pour commencer.":"Chargement de la palette…"));return}
+    var complete=f.bg&&f.petals&&f.center;
+    var sorted=state.colors.slice();
+    var editing=f.editId?state.grannys.filter(function(g){return g.id===f.editId})[0]:null;
+    var pickers=ROLES.map(function(r){
+      var key=r[0];
+      return h("div",null,
+        h("div",{class:"picker-label"},h("b",null,r[1]),h("span",null,f[key]?nm(f[key]):"à choisir")),
+        h("div",{class:"swatches",role:"group","aria-label":r[1]},sorted.map(function(c){
+          var on=f[key]===c.id;
+          return h("button",{type:"button",class:"sw",title:c.name+" n° "+c.num,"aria-label":r[1]+" : "+c.name,"aria-pressed":on?"true":"false",
+            style:"background:"+(safeHex(c.hex)||"var(--empty)"),
+            onclick:function(){f[key]=c.id;renderComposer()}});
+        })));
+    });
+    var hint="";
+    if(complete){
+      if(f.bg===f.petals)hint="Le fond et les pétales ont la même couleur : les pétales ne se verront pas.";
+      else{var d=findDuplicate(f);if(d)hint="Cette combinaison existe déjà : granny n° "+d.n+".";}
+    }
+    box.replaceChildren(
+      h("div",{class:"preview"},grannySvg(f.bg,f.petals,f.center,"Aperçu du granny"),
+        h("span",{class:"picker-label",style:"margin:0"},h("span",null,editing?"Granny n° "+editing.n:"Nouveau"))),
+      h("div",{class:"pickers"},pickers),
+      h("p",{class:"hint",role:"status"},hint),
+      h("div",{class:"actions"},
+        h("button",{type:"button",class:"btn primary",disabled:!complete,onclick:saveGranny},editing?"Enregistrer les changements":"Ajouter ce granny"),
+        (editing||f.bg||f.petals||f.center)?h("button",{type:"button",class:"btn",onclick:resetForm},editing?"Annuler":"Effacer"):null));
+  }
+
+  function renderFilters(){
+    var n=state.grannys.length,d=state.grannys.filter(function(g){return g.done}).length;
+    var defs=[["all","Tous",n],["todo","À faire",n-d],["done","Faits",d]];
+    $("#filters").replaceChildren.apply($("#filters"),defs.map(function(x){
+      return h("button",{type:"button",class:"chip","aria-pressed":state.filter===x[0]?"true":"false",
+        onclick:function(){state.filter=x[0];renderFilters();renderGrannys()}},x[1]+" "+x[2]);
+    }));
+  }
+
+  function chipGroup(label,defs,cur,set){
+    return h("div",{class:"sortgrp"},h("span",null,label),
+      h("div",{class:"chips",role:"group","aria-label":label},defs.map(function(x){
+        return h("button",{type:"button",class:"chip","aria-pressed":cur===x[0]?"true":"false",onclick:function(){set(x[0])}},x[1]);
+      })));
+  }
+  function shuffleOrder(){
+    var ids=state.grannys.map(function(g){return g.id});
+    for(var i=ids.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=ids[i];ids[i]=ids[j];ids[j]=t}
+    state.order=ids;
+  }
+  function setCols(d){state.cols=Math.min(8,Math.max(2,state.cols+d));renderGroupBy();renderGrannys()}
+  function renderGroupBy(){
+    var box=$("#sortbar"),parts=[];
+    parts.push(chipGroup("Affichage",[["list","Liste"],["mosaic","Mosaïque"]],state.view,function(v){state.view=v;renderGroupBy();renderGrannys()}));
+    if(state.view==="list"){
+      parts.push(chipGroup("Classer par",[["none","Numéro"],["bg","Fond"],["petals","Pétales"],["center","Cœur"]],state.groupBy,
+        function(v){state.groupBy=v;renderGroupBy();renderGrannys()}));
+    }else{
+      parts.push(h("div",{class:"sortgrp"},
+        h("button",{type:"button",class:"btn small primary",onclick:function(){shuffleOrder();renderGroupBy();renderGrannys()}},"Mélanger"),
+        state.order?h("button",{type:"button",class:"btn small",onclick:function(){state.order=null;renderGroupBy();renderGrannys()}},"Remettre dans l'ordre"):null));
+      parts.push(h("div",{class:"sortgrp"},h("span",null,"Colonnes"),
+        h("button",{type:"button",class:"btn small","aria-label":"Une colonne de moins",onclick:function(){setCols(-1)}},"−"),
+        h("output",null,state.cols),
+        h("button",{type:"button",class:"btn small","aria-label":"Une colonne de plus",onclick:function(){setCols(1)}},"+")));
+    }
+    box.replaceChildren.apply(box,parts);
+  }
+
+  function renderGrannys(){
+    var box=$("#grannys");
+    var list=state.grannys.filter(function(g){
+      return state.filter==="all"||(state.filter==="done"?g.done:!g.done);
+    });
+    if(!list.length){
+      var msg=state.grannysLoaded
+        ?(state.grannys.length?"Aucun granny dans cette liste.":"Aucun granny pour l'instant. Choisis un fond, des pétales et un cœur ci-dessus, puis ajoute le premier.")
+        :"Chargement des grannys…";
+      box.className="grid";box.style.gridTemplateColumns="";
+      box.replaceChildren(h("p",{class:"empty"},msg));return;
+    }
+    var cardFn=function(g){
+      var confirming=state.confirmId===g.id;
+      var label="Granny n° "+g.n+" : fond "+nm(g.bg)+", pétales "+nm(g.petals)+", cœur "+nm(g.center);
+      var rows=ROLES.map(function(r){
+        var c=cById(g[r[0]]);
+        return h("li",null,h("span",{class:"k"},r[1]),
+          h("span",{class:"dot",style:"background:"+((c&&safeHex(c.hex))||"var(--empty)")}),
+          h("span",{class:"v"},nm(g[r[0]])));
+      });
+      var buttons=[];
+      if(state.canWrite){
+        if(confirming){
+          buttons.push(h("button",{type:"button",class:"btn small danger",onclick:function(){removeGranny(g.id)}},"Oui, supprimer"),
+                       h("button",{type:"button",class:"btn small",onclick:function(){state.confirmId=null;renderGrannys()}},"Garder"));
+        }else{
+          buttons.push(
+            h("button",{type:"button",class:"btn small"+(g.done?"":" primary"),onclick:function(){toggleDone(g)}},g.done?"Remettre à faire":"Marquer fait"),
+            h("button",{type:"button",class:"btn small",onclick:function(){editGranny(g)}},"Modifier"),
+            h("button",{type:"button",class:"btn small",onclick:function(){state.confirmId=g.id;renderGrannys()}},"Supprimer"));
+        }
+      }
+      return h("article",{class:"card"},
+        grannySvg(g.bg,g.petals,g.center,label),
+        h("div",null,
+          h("h3",null,"Granny n° "+g.n,h("span",{class:"badge"+(g.done?" done":"")},g.done?"Fait":"À faire")),
+          h("ul",{class:"roles"},rows)),
+        buttons.length?h("div",{class:"row"},buttons):null);
+    };
+    if(state.view==="mosaic"){
+      var pos={};(state.order||[]).forEach(function(id,i){pos[id]=i});
+      var ml=list.slice().sort(function(a,b){
+        var pa=pos[a.id],pb=pos[b.id];
+        if(pa==null&&pb==null)return a.n-b.n;
+        if(pa==null)return 1;
+        if(pb==null)return -1;
+        return pa-pb;
+      });
+      box.className="mosaic";box.style.gridTemplateColumns="repeat("+state.cols+",minmax(0,1fr))";
+      box.replaceChildren.apply(box,ml.map(function(g){
+        var lab="Granny n° "+g.n+" : fond "+nm(g.bg)+", pétales "+nm(g.petals)+", cœur "+nm(g.center);
+        return h("div",{class:"tile",title:lab},grannySvg(g.bg,g.petals,g.center,lab));
+      }));
+      return;
+    }
+    box.style.gridTemplateColumns="";
+    var key=state.groupBy;
+    if(key==="none"){box.className="grid";box.replaceChildren.apply(box,list.map(cardFn));return}
+    box.className="groups";
+    var by={};
+    list.forEach(function(g){var id=g[key]||"";(by[id]=by[id]||[]).push(g)});
+    var ids=Object.keys(by).sort(function(a,b){return nm(a).localeCompare(nm(b),"fr")});
+    box.replaceChildren.apply(box,ids.map(function(id){
+      var c=cById(id);
+      return h("div",{class:"group"},
+        h("h3",{class:"ghead"},h("span",{class:"dot",style:"background:"+((c&&safeHex(c.hex))||"var(--empty)")}),nm(id),
+          h("span",{class:"count"},plural(by[id].length,"granny","grannys"))),
+        h("div",{class:"grid"},by[id].map(cardFn)));
+    }));
+  }
+
+  function usage(id){
+    var u={bg:0,petals:0,center:0};
+    state.grannys.forEach(function(g){ROLES.forEach(function(r){if(g[r[0]]===id)u[r[0]]++})});
+    return u;
+  }
+
+  function renderPalette(){
+    var box=$("#palette");
+    if(!state.colors.length){box.replaceChildren(h("p",{class:"empty",style:"grid-column:1/-1"},state.colorsLoaded?"Aucun coloris pour l'instant.":"Chargement de la palette…"));return}
+    var sorted=state.colors.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name),"fr")});
+    var ae=document.activeElement;
+    if(state.editColorId&&ae&&ae.tagName==="INPUT"&&ae.closest&&ae.closest("#palette"))return;
+    box.replaceChildren.apply(box,sorted.map(function(c){
+      return state.editColorId===c.id&&state.canWrite?colorEditor(c):colorCard(c);
+    }));
+  }
+  function grannyCount(id){
+    return state.grannys.filter(function(g){return g.bg===id||g.petals===id||g.center===id}).length;
+  }
+  function colorCard(c){
+    var u=usage(c.id),hx=safeHex(c.hex)||"#cccccc";
+    var sw=state.canWrite
+      ?h("input",{type:"color",value:hx,"aria-label":"Teinte de "+c.name,onchange:function(ev){setColor(c.id,{hex:ev.target.value})}})
+      :h("span",{class:"sw-static",style:"background:"+hx});
+    return h("div",{class:"col"},
+      sw,
+      h("div",null,h("div",{class:"name"},c.name),h("div",{class:"meta"},"n° "+c.num)),
+      h("div",{class:"use"},h("span",null,"Fond ",h("b",null,u.bg)),h("span",null,"Pétales ",h("b",null,u.petals)),h("span",null,"Cœur ",h("b",null,u.center))),
+      state.canWrite?h("div",{class:"row"},h("button",{type:"button",class:"btn small",onclick:function(){startEditColor(c)}},"Modifier")):null);
+  }
+  function startEditColor(c){
+    state.editColorId=c.id;state.confirmColorDel=null;
+    state.colorDraft={name:c.name,num:c.num};
+    banner("");renderPalette();
+  }
+  function stopEditColor(){state.editColorId=null;state.colorDraft=null;state.confirmColorDel=null;renderPalette()}
+  function colorEditor(c){
+    var d=state.colorDraft||{name:c.name,num:c.num};
+    var nameIn=h("input",{type:"text",id:"ec-name",value:d.name,autocomplete:"off"});
+    var numIn=h("input",{type:"text",id:"ec-num",value:d.num,autocomplete:"off"});
+    nameIn.addEventListener("input",function(){d.name=nameIn.value});
+    numIn.addEventListener("input",function(){d.num=numIn.value});
+    var n=grannyCount(c.id),confirming=state.confirmColorDel===c.id;
+    return h("div",{class:"col editing"},
+      h("div",{class:"hexrow"},
+        h("label",{class:"field grow",for:"ec-name"},"Nom",nameIn),
+        h("label",{class:"field num",for:"ec-num"},"N°",numIn)),
+      h("div",{class:"row"},
+        h("button",{type:"button",class:"btn small primary",onclick:function(){saveColor(c.id)}},"Enregistrer"),
+        h("button",{type:"button",class:"btn small",onclick:stopEditColor},"Annuler"),
+        confirming
+          ?h("button",{type:"button",class:"btn small danger",onclick:function(){removeColor(c.id)}},"Oui, supprimer")
+          :h("button",{type:"button",class:"btn small",onclick:function(){
+              if(n>0){banner("« "+c.name+" » est utilisé dans "+plural(n,"granny","grannys")+". Change d'abord la couleur de ces grannys, puis supprime-la.",true);return}
+              state.confirmColorDel=c.id;state.colorDraft=d;renderPalette()}},"Supprimer")));
+  }
+  async function saveColor(id){
+    var d=state.colorDraft;if(!d)return;
+    var name=d.name.trim(),num=d.num.trim();
+    if(!name||!num){banner("Indique le nom et le numéro du coloris.",true);return}
+    try{await state.db.doc("colors/"+id).update({name:name,num:num});banner("");stopEditColor()}catch(e){fail(e)}
+  }
+  async function removeColor(id){
+    if(grannyCount(id)>0){banner("Ce coloris est encore utilisé par un granny.",true);return}
+    try{await state.db.doc("colors/"+id).delete();banner("");stopEditColor()}catch(e){fail(e)}
+  }
+
+  /* ---------- onglets et propositions ---------- */
+  var H2T={grannys:"grannys",propositions:"props",couleurs:"pal"},T2H={grannys:"grannys",props:"propositions",pal:"couleurs"};
+  function tabFromHash(){var t=H2T[(location.hash||"").slice(1)];if(t)state.tab=t}
+  function setTab(t){state.tab=t;try{location.hash=T2H[t]}catch(e){}renderAll()}
+  function renderTabs(){
+    var defs=[["grannys","Grannys",state.grannys.length],["props","Propositions",null],["pal","Couleurs",state.colors.length]];
+    var box=$("#tabs");
+    box.replaceChildren.apply(box,defs.map(function(x){
+      return h("button",{type:"button",class:"tab",role:"tab","aria-selected":state.tab===x[0]?"true":"false","aria-controls":"tab-"+x[0],
+        onclick:function(){setTab(x[0])}},x[1],x[2]!=null?h("span",{class:"tabn"},x[2]):null);
+    }));
+    ["grannys","props","pal"].forEach(function(k){$("#tab-"+k).hidden=state.tab!==k});
+  }
+  function lum(hex){
+    var v=[1,3,5].map(function(i){var c=parseInt(hex.slice(i,i+2),16)/255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4)});
+    return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];
+  }
+  function ratio(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
+  function key3(x){return x.bg+"|"+x.petals+"|"+x.center}
+  function propPool(){
+    var have={};state.grannys.forEach(function(g){have[key3(g)]=1});
+    state.rejected.forEach(function(r){have[key3(r)]=1});
+    var cs=state.colors.filter(function(c){return safeHex(c.hex)});
+    var out=[];
+    cs.forEach(function(b){cs.forEach(function(p){
+      if(p.id===b.id)return;
+      var bp=ratio(b.hex,p.hex);if(bp<3)return;
+      cs.forEach(function(c){
+        if(c.id===b.id||c.id===p.id)return;
+        var x={bg:b.id,petals:p.id,center:c.id};
+        if(have[key3(x)])return;
+        var pc=ratio(p.hex,c.hex),bc=ratio(b.hex,c.hex);
+        if(pc<2||bc<2)return;
+        x.bp=bp;x.pc=pc;x.bc=bc;x.score=Math.min(bp/3,pc/2,bc/2);
+        out.push(x);
+      });
+    })});
+    return out.sort(function(a,b){return b.score-a.score});
+  }
+  function fr1(n){return n.toFixed(1).replace(".",",")}
+  function propCard(x){
+    if(state.propDraft&&state.propDraft.from===key3(x))return propEditor(x);
+    var lab="Proposition : fond "+nm(x.bg)+", pétales "+nm(x.petals)+", cœur "+nm(x.center);
+    var rows=ROLES.map(function(r){
+      var c=cById(x[r[0]]);
+      return h("li",null,h("span",{class:"k"},r[1]),
+        h("span",{class:"dot",style:"background:"+((c&&safeHex(c.hex))||"var(--empty)")}),
+        h("span",{class:"v"},nm(x[r[0]])));
+    });
+    return h("article",{class:"card pick"+(state.pinBg===x.bg?" pinned":""),tabindex:"0",
+        onclick:function(ev){if(ev.target.closest("button"))return;togglePin(x)},
+        onkeydown:function(ev){if((ev.key==="Enter"||ev.key===" ")&&ev.target===ev.currentTarget){ev.preventDefault();togglePin(x)}}},
+      grannySvg(x.bg,x.petals,x.center,lab),
+      h("div",null,h("ul",{class:"roles"},rows),
+        h("p",{class:"pmeta"},"Contraste fond/pétales "+fr1(x.bp)+" · pétales/cœur "+fr1(x.pc))),
+      state.canWrite?h("div",{class:"row"},
+        h("button",{type:"button",class:"btn small primary",onclick:function(){addProp(x)}},"Oui, à faire"),
+        h("button",{type:"button",class:"btn small",onclick:function(){state.propDraft={from:key3(x),bg:x.bg,petals:x.petals,center:x.center};renderProps()}},"Modifier"),
+        h("button",{type:"button",class:"btn small",onclick:function(){rejectProp(x)}},"Non")):null);
+  }
+  function propEditor(x){
+    var d=state.propDraft;
+    var lab="Combinaison modifiée : fond "+nm(d.bg)+", pétales "+nm(d.petals)+", cœur "+nm(d.center);
+    var pickers=ROLES.map(function(r){
+      var key=r[0];
+      return h("div",null,
+        h("div",{class:"picker-label"},h("b",null,r[1]),h("span",null,nm(d[key]))),
+        h("div",{class:"swatches",role:"group","aria-label":r[1]},state.colors.map(function(c){
+          return h("button",{type:"button",class:"sw",title:c.name+" n° "+c.num,"aria-label":r[1]+" : "+c.name,
+            "aria-pressed":d[key]===c.id?"true":"false",style:"background:"+(safeHex(c.hex)||"var(--empty)"),
+            onclick:function(){d[key]=c.id;renderProps()}});
+        })));
+    });
+    var cb=cById(d.bg),cp=cById(d.petals),cc=cById(d.center),meta="",hint="";
+    if(cb&&cp&&cc&&safeHex(cb.hex)&&safeHex(cp.hex)&&safeHex(cc.hex)){
+      var bp=ratio(cb.hex,cp.hex),pc=ratio(cp.hex,cc.hex),bc=ratio(cb.hex,cc.hex);
+      meta="Contraste fond/pétales "+fr1(bp)+" · pétales/cœur "+fr1(pc)+" · fond/cœur "+fr1(bc);
+      if(bp<3||pc<2||bc<2)hint="Contraste faible entre certaines couleurs.";
+    }
+    if(d.bg===d.petals)hint="Le fond et les pétales ont la même couleur : les pétales ne se verront pas.";
+    var dup=findDuplicate({editId:null,bg:d.bg,petals:d.petals,center:d.center});
+    if(dup)hint="Cette combinaison existe déjà : granny n° "+dup.n+".";
+    return h("article",{class:"card edit"},
+      grannySvg(d.bg,d.petals,d.center,lab),
+      h("div",{class:"pickers"},pickers,h("p",{class:"pmeta"},meta)),
+      h("p",{class:"hint",role:"status"},hint),
+      h("div",{class:"row"},
+        h("button",{type:"button",class:"btn small primary",disabled:!!dup,onclick:async function(){
+          if(await addProp(d)){state.propDraft=null;renderProps()}}},"Oui, à faire"),
+        h("button",{type:"button",class:"btn small",onclick:function(){state.propDraft=null;renderProps()}},"Annuler")));
+  }
+  function rejCard(x){
+    var lab="Combinaison refusée : fond "+nm(x.bg)+", pétales "+nm(x.petals)+", cœur "+nm(x.center);
+    var rows=ROLES.map(function(r){
+      var c=cById(x[r[0]]);
+      return h("li",null,h("span",{class:"k"},r[1]),
+        h("span",{class:"dot",style:"background:"+((c&&safeHex(c.hex))||"var(--empty)")}),
+        h("span",{class:"v"},nm(x[r[0]])));
+    });
+    return h("article",{class:"card"},
+      grannySvg(x.bg,x.petals,x.center,lab),
+      h("div",null,h("ul",{class:"roles"},rows)),
+      state.canWrite?h("div",{class:"row"},h("button",{type:"button",class:"btn small",onclick:function(){restoreProp(x)}},"Remettre dans les propositions")):null);
+  }
+  function renderProps(){
+    if(state.tab!=="props"){renderDock();return}
+    var box=$("#props"),tg=$("#togglerej");
+    if(!state.rejected.length)state.showRejected=false;
+    tg.hidden=!state.rejected.length;
+    tg.textContent=state.showRejected?"Revenir aux propositions":"Voir les refusées ("+state.rejected.length+")";
+    if(state.showRejected){
+      $("#propsub").textContent="Les combinaisons que tu as refusées. Remets-les dans les propositions si tu changes d'avis.";
+      box.replaceChildren.apply(box,state.rejected.slice().sort(function(a,b){return b.at-a.at}).map(rejCard));
+      state.hoverBg=null;state.pinBg=null;renderDock();
+      return;
+    }
+    var pool=propPool();state.poolSize=pool.length;
+    if(state.propDraft&&!pool.some(function(p){return key3(p)===state.propDraft.from}))state.propDraft=null;
+    $("#propsub").textContent=pool.length
+      ?plural(pool.length,"combinaison","combinaisons")+" que tu n'as pas encore faites, avec un fort contraste entre le fond, les pétales et le cœur. Oui la met dans « À faire », Non ne la montre plus."
+      :"";
+    if(!pool.length){
+      box.replaceChildren(h("p",{class:"empty"},state.colorsLoaded
+        ?"Plus aucune combinaison contrastée à proposer. Ajoute des couleurs dans l'onglet Couleurs pour en avoir de nouvelles."
+        :"Chargement…"));
+      state.hoverBg=null;state.pinBg=null;renderDock();
+      return;
+    }
+    box.replaceChildren.apply(box,pool.map(propCard));
+    state.hoverBg=null;renderDock();
+  }
+  async function addProp(x){
+    if(!state.db)return false;
+    if(findDuplicate({editId:null,bg:x.bg,petals:x.petals,center:x.center})){renderProps();return false}
+    var n=state.grannys.reduce(function(m,g){return Math.max(m,Number(g.n)||0)},0)+1;
+    try{
+      await state.db.collection("grannys").add({bg:x.bg,petals:x.petals,center:x.center,n:n,done:false,createdAt:Date.now()});
+      var msg="Granny n° "+n+" ajouté dans « À faire ».";
+      banner(msg);
+      setTimeout(function(){if($("#banner").textContent===msg)banner("")},4000);
+      return true;
+    }catch(e){fail(e);return false}
+  }
+  async function rejectProp(x){
+    if(!state.db)return;
+    try{await state.db.doc("rejected/"+x.bg+"_"+x.petals+"_"+x.center).set({bg:x.bg,petals:x.petals,center:x.center,at:Date.now()});banner("")}catch(e){fail(e)}
+  }
+  async function restoreProp(r){
+    try{await state.db.doc("rejected/"+r.id).delete();banner("")}catch(e){fail(e)}
+  }
+  $("#togglerej").addEventListener("click",function(){state.showRejected=!state.showRejected;renderProps()});
+
+  /* panneau « même fond » : s'ouvre au clic sur une proposition */
+  function dockTile(g,withN){
+    var full="Fond "+nm(g.bg)+", pétales "+nm(g.petals)+", cœur "+nm(g.center);
+    return h("div",{class:"dtile",title:full},
+      grannySvg(g.bg,g.petals,g.center,full),
+      h("div",{class:"dcap"},(withN?"n° "+g.n+" · ":"")+nm(g.petals)+" / "+nm(g.center)));
+  }
+  function dockGroup(title,items,withN){
+    return h("div",{class:"dgrp"},h("b",null,title+" ("+items.length+")"),
+      items.length?h("div",{class:"dtiles"},items.map(function(g){return dockTile(g,withN)})):h("span",{class:"dnone"},"Aucun pour l'instant"));
+  }
+  function renderDock(){
+    var dock=$("#dock"),bg=state.pinBg||state.hoverBg;
+    if(state.tab!=="props"||!bg){dock.hidden=true;return}
+    var c=cById(bg),hx=c&&safeHex(c.hex);
+    var made=state.grannys.filter(function(g){return g.bg===bg&&g.done});
+    var todo=state.grannys.filter(function(g){return g.bg===bg&&!g.done});
+    var others=propPool().filter(function(p){return p.bg===bg&&key3(p)!==state.dockKey});
+    dock.className="dock"+(state.pinBg?" pinned":"");
+    dock.replaceChildren(h("div",{class:"in"},
+      h("div",{class:"dhead"},
+        h("span",{class:"dot",style:"background:"+(hx||"var(--empty)")}),
+        h("h3",null,"Fond "+nm(bg)),
+        state.pinBg?h("button",{type:"button",class:"btn small",onclick:function(){state.pinBg=null;renderProps()}},"Fermer"):null),
+      dockGroup("Faits",made,true),
+      dockGroup("Acceptés, à faire",todo,true),
+      dockGroup("Autres propositions",others,false)));
+    dock.hidden=false;
+  }
+  function showDock(x){state.hoverBg=x.bg;state.dockKey=key3(x);renderDock()}
+  function hideDock(){state.hoverBg=null;renderDock()}
+  function togglePin(x){
+    var same=state.pinBg===x.bg&&state.dockKey===key3(x);
+    state.pinBg=same?null:x.bg;state.dockKey=key3(x);renderProps();
+  }
+  window.addEventListener("hashchange",function(){tabFromHash();renderAll()});
+
+  function renderAll(){
+    renderTabs();renderProps();
+    renderStats();renderComposer();renderFilters();renderGroupBy();renderGrannys();renderPalette();
+    $("#addColor").hidden=!state.canWrite;
+    $("#palnote").hidden=!state.canWrite;
+  }
+
+  /* ---------- écritures (une à la fois, sur action de la personne) ---------- */
+  function resetForm(){state.form={editId:null,bg:null,petals:null,center:null};renderComposer()}
+  function editGranny(g){
+    state.form={editId:g.id,bg:g.bg,petals:g.petals,center:g.center};
+    renderComposer();
+    $("#composer").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  async function saveGranny(){
+    var f=state.form;if(!state.db||!f.bg||!f.petals||!f.center)return;
+    var data={bg:f.bg,petals:f.petals,center:f.center};
+    try{
+      if(f.editId)await state.db.doc("grannys/"+f.editId).update(data);
+      else{
+        var n=state.grannys.reduce(function(m,g){return Math.max(m,Number(g.n)||0)},0)+1;
+        await state.db.collection("grannys").add({bg:f.bg,petals:f.petals,center:f.center,n:n,done:false,createdAt:Date.now()});
+      }
+      banner("");resetForm();
+    }catch(e){fail(e)}
+  }
+  async function toggleDone(g){
+    try{await state.db.doc("grannys/"+g.id).update({done:!g.done});banner("")}catch(e){fail(e)}
+  }
+  async function removeGranny(id){
+    try{await state.db.doc("grannys/"+id).delete();state.confirmId=null;banner("")}catch(e){fail(e)}
+  }
+  async function setColor(id,patch){
+    try{await state.db.doc("colors/"+id).update(patch);banner("")}catch(e){fail(e)}
+  }
+  async function addColor(){
+    var name=$("#nc-name").value.trim(),num=$("#nc-num").value.trim();
+    var hex=$("#nc-hex").value;
+    if(!name||!num){banner("Indique le nom et le numéro du coloris.",true);return}
+    try{
+      await state.db.collection("colors").add({name:name,num:num,hex:hex,order:Date.now()});
+      $("#nc-name").value="";$("#nc-num").value="";banner("");
+    }catch(e){fail(e)}
+  }
+  $("#nc-save").addEventListener("click",addColor);
+  /* ---------- données partagées ---------- */
+  tabFromHash();
+  renderAll();
+  var auth=firebase.auth(),started=false;
+  function loginMsg(t){$("#loginmsg").hidden=!t;$("#loginmsg").textContent=t||""}
+  $("#loginbtn").addEventListener("click",function(){
+    loginMsg("");
+    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){
+      if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request")return;
+      loginMsg(e.code==="auth/popup-blocked"?"Le navigateur a bloqué la fenêtre Google : autorise les fenêtres pop-up pour ce site, puis réessaie."
+        :"La connexion n'a pas abouti ("+(e.code||e.message)+"). Réessaie.");
+    });
+  });
+  auth.onAuthStateChanged(function(u){
+    document.body.classList.toggle("out",!u);
+    $("#login").hidden=!!u;
+    if(u&&!started){started=true;start(firebase.firestore(),u)}
+  });
+  function start(db,user){
+    state.db=db;
+    var timer=setTimeout(function(){if(!(state.colorsLoaded&&state.grannysLoaded))banner("Les données ne répondent pas pour l'instant. Ce qui est affiché peut ne pas être à jour.",true)},10000);
+    function confirmed(s){if(!s.metadata.fromCache){clearTimeout(timer);if($("#banner").textContent.indexOf("ne répondent pas")===0)banner("")}}
+    function onErr(e){
+      clearTimeout(timer);
+      if(e&&e.code==="permission-denied"){
+        // compte Google pas dans la liste autorisée (firestore.rules) : on le déconnecte
+        if(!started)return;started=false;banner("");
+        auth.signOut().then(function(){loginMsg("Le compte "+(user.email||"")+" n'a pas accès à cette page. Connecte-toi avec un autre compte Google.")});
+        return;
+      }
+      banner("Les données ne sont pas accessibles pour le moment.",true);
+    }
+    db.collection("colors").onSnapshot(function(s){
+      state.colors=s.docs.map(function(d){var x=d.data();return {id:d.id,name:String(x.name||""),num:String(x.num||""),hex:x.hex}});
+      state.colorsLoaded=!s.metadata.fromCache||state.colorsLoaded||s.size>0;
+      confirmed(s);renderAll();
+    },onErr);
+    db.collection("grannys").onSnapshot(function(s){
+      state.grannys=s.docs.map(function(d){var x=d.data();return {id:d.id,bg:x.bg,petals:x.petals,center:x.center,n:Number(x.n)||0,done:!!x.done,createdAt:Number(x.createdAt)||0}})
+        .sort(function(a,b){return a.n-b.n||a.createdAt-b.createdAt});
+      state.grannysLoaded=!s.metadata.fromCache||state.grannysLoaded||s.size>0;
+      confirmed(s);renderAll();
+    },onErr);
+    db.collection("rejected").onSnapshot(function(s){
+      state.rejected=s.docs.map(function(d){var x=d.data();return {id:d.id,bg:x.bg,petals:x.petals,center:x.center,at:Number(x.at)||0}});
+      renderAll();
+    },onErr);
+  }
+})();
+</script>
+
+</body></html>
